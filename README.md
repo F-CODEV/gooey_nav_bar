@@ -1,39 +1,139 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# gooey_nav_bar
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+A Flutter bottom navigation bar with a gooey micro-interaction: the center
+button splits into liquid bubbles with your actions.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+![The center button splitting into three bubbles](https://raw.githubusercontent.com/F-CODEV/gooey_nav_bar/main/doc/demo.gif)
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+* Liquid (metaball) animation drawn with `CustomPainter`: no shaders, no
+  images and no third-party dependencies.
+* 1 to 5 action bubbles, and 0, 2, 4 or 6 destinations.
+* Colors, gradients, sizes, shape, gooeyness and timing are configurable.
+* Open and close it from code with a controller.
+* Closes on outside taps without swallowing them.
+* Screen reader labels, keyboard activation and reduced-motion support.
+* Works with Material, Cupertino or plain widget apps.
 
 ## Getting started
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+```sh
+flutter pub add gooey_nav_bar
+```
+
+```dart
+import 'package:gooey_nav_bar/gooey_nav_bar.dart';
+```
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+Scaffold(
+  // Lets your page show behind the notch.
+  extendBody: true,
+  body: pages[index],
+  bottomNavigationBar: GooeyNavBar(
+    currentIndex: index,
+    onItemTap: (i) => setState(() => index = i),
+    items: const [
+      GooeyNavItem(icon: Icons.calendar_today_outlined, label: 'Agenda'),
+      GooeyNavItem(icon: Icons.people_outline, label: 'People'),
+    ],
+    actions: [
+      GooeyNavAction(
+        icon: Icons.videocam_outlined,
+        label: 'Video call',
+        onPressed: startCall,
+      ),
+      GooeyNavAction(
+        icon: Icons.edit_calendar_outlined,
+        label: 'New event',
+        onPressed: createEvent,
+      ),
+      GooeyNavAction(
+        icon: Icons.sensors,
+        label: 'Go live',
+        onPressed: goLive,
+      ),
+    ],
+  ),
+)
 ```
 
-## Additional information
+The items are split in halves, one at each side of the button. The `label` of
+items and actions is what screen readers announce; it is not drawn.
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+### Customize the style
+
+Pass a `style` to one bar, or share it with `GooeyNavBarTheme`. Override only
+what you need:
+
+```dart
+GooeyNavBarTheme(
+  data: const GooeyNavStyle(
+    barColor: Color(0xFF17475F),
+    fabGradient: LinearGradient(
+      colors: [Color(0xFF2EE6C5), Color(0xFF1FA2FF)],
+    ),
+    fabOpenColor: Color(0xFF10344A),
+    fabBorderColor: Color(0xFF2B6A85),
+    glowColor: Color(0x802EE6C5),
+    inactiveItemColor: Color(0xFF6FA8C0),
+    gooeyness: 0.7,
+  ),
+  child: child,
+)
+```
+
+| Group | Properties |
+| --- | --- |
+| Bar | `barColor`, `barGradient`, `barHeight`, `barMargin`, `barRadius`, `barCurvature`, `barShadows` |
+| Notch | `notchMargin`, `notchSmoothness`, `notchDepthOffset` |
+| Center button | `fabSize`, `fabGradient`, `fabOpenColor`, `fabBorderColor`, `fabBorderWidth`, `fabIconColor`, `fabOpenIconColor`, `fabOpenTurns` |
+| Bubbles | `bubbleSize`, `bubbleGradient`, `bubbleIconColor`, `bubbleIconSize`, `glowColor`, `glowRadius` |
+| Arc | `arcSpacing`, `arcHeight`, `arcDrop` |
+| Liquid | `gooeyness`, `gooeyStretch` |
+| Items | `activeItemColor`, `inactiveItemColor`, `itemIconSize`, `pressedScale` |
+| Motion | `openDuration`, `closeDuration`, `travelCurve`, `showRipple`, `rippleColor`, `enableHaptics` |
+
+To replace the plus icon, pass any widget as `fabIcon`.
+
+### Control it from code
+
+```dart
+final controller = GooeyNavController();
+
+GooeyNavBar(
+  controller: controller,
+  onOpenChanged: (isOpen) => debugPrint('open: $isOpen'),
+  // ...
+);
+
+controller.open();
+controller.close();
+controller.toggle();
+
+// Remember to call controller.dispose().
+```
+
+Other options of `GooeyNavBar`: `closeOnActionTap`, `closeOnTapOutside`,
+`openSemanticLabel` and `closeSemanticLabel`.
+
+## Example
+
+The [`example`](https://github.com/F-CODEV/gooey_nav_bar/tree/main/example)
+app lets you try palettes, the number of actions, the duration and the
+gooeyness.
+
+## Inspired by
+
+The interaction is inspired by the Dribbble shot
+[Bottom Navigation Micro Interaction](https://dribbble.com/shots/16047718-Bottom-Navigation-Micro-Interaction).
+The code is an independent implementation; credit for the motion concept goes
+to the author of the shot.
+
+## Issues and contributions
+
+Please use the
+[issue tracker](https://github.com/F-CODEV/gooey_nav_bar/issues).

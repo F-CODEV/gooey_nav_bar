@@ -1,0 +1,16 @@
+# .pubignore replaces .gitignore for pub, so repeat what matters here.
+.dart_tool/
+build/
+coverage/
+doc/api/
+pubspec.lock
+.flutter-plugins-dependencies
+.DS_Store
+*.iml
+.idea/
+design_reference/
+
+# Demo media is loaded from GitHub by the README; keep the archive small.
+doc/*.gif
+doc/*.mov
+doc/*.mp4
