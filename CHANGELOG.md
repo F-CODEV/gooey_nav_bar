@@ -1,3 +1,8 @@
+## 0.2.1
+
+* While the bubbles are open, the system back button or gesture closes them
+  instead of leaving the page.
+
 ## 0.2.0
 
 * `GooeyNavItem.iconBuilder` wraps the icon of a destination, for example with

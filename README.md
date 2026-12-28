@@ -13,6 +13,7 @@ button splits into liquid bubbles with your actions.
 * Colors, gradients, sizes, shape, gooeyness and timing are configurable.
 * Open and close it from code with a controller.
 * Closes on outside taps without swallowing them.
+* The system back button or gesture closes it before leaving the page.
 * Screen reader labels, keyboard activation and reduced-motion support.
 * Works with Material, Cupertino or plain widget apps.
 

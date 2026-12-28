@@ -184,6 +184,49 @@ void main() {
     expect(button('Event'), findsNothing);
   });
 
+  testWidgets('going back closes the bubbles first', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+            PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, __) => builder(context),
+        ),
+        home: const Text('home'),
+      ),
+    );
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    navigator.push(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, __, ___) => Align(
+          alignment: Alignment.bottomCenter,
+          child: GooeyNavBar(
+            currentIndex: 0,
+            onItemTap: (_) {},
+            items: const <GooeyNavItem>[],
+            actions: <GooeyNavAction>[
+              GooeyNavAction(icon: _icon, label: 'Event', onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(button('Open actions'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(button('Event'), findsNothing);
+    expect(find.byType(GooeyNavBar), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GooeyNavBar), findsNothing);
+    expect(find.text('home'), findsOneWidget);
+  });
+
   testWidgets('can start open', (tester) async {
     final controller = GooeyNavController(isOpen: true);
     addTearDown(controller.dispose);

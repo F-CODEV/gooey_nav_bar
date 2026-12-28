@@ -2,7 +2,7 @@ name: gooey_nav_bar
 description: >-
   A bottom navigation bar with a gooey micro-interaction: the center button
   splits into liquid action bubbles. Fully customizable, no dependencies.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/F-CODEV/gooey_nav_bar
 issue_tracker: https://github.com/F-CODEV/gooey_nav_bar/issues
 

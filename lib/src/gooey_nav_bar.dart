@@ -15,6 +15,9 @@ import 'painting/goo_painter.dart';
 /// A bottom navigation bar whose center button splits into liquid action
 /// bubbles.
 ///
+/// While the bubbles are open, going back closes them instead of leaving the
+/// page.
+///
 /// Use it as `Scaffold.bottomNavigationBar` (with `extendBody: true` to show
 /// your content behind it). It needs an [Overlay] above it, which any app
 /// widget provides.
@@ -232,6 +235,22 @@ class _GooeyNavBarState extends State<GooeyNavBar>
     final double barTop = margin.top + overhang;
     final double height = barTop + style.barHeight + margin.bottom + safeBottom;
 
+    // While open, going back closes the bubbles instead of leaving the page.
+    return PopScope<Object?>(
+      canPop: !_controller.isOpen,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) _controller.close();
+      },
+      child: _buildAnchor(style, margin, barTop, height),
+    );
+  }
+
+  Widget _buildAnchor(
+    GooeyNavStyle style,
+    EdgeInsets margin,
+    double barTop,
+    double height,
+  ) {
     return OverlayPortal(
       controller: _portal,
       overlayChildBuilder: _buildOverlay,
