@@ -64,6 +64,24 @@ Scaffold(
 The items are split in halves, one at each side of the button. The `label` of
 items and actions is what screen readers announce; it is not drawn.
 
+### Badges on items
+
+`iconBuilder` wraps the icon of an item with any widget, such as
+[`gooey_badge`](https://pub.dev/packages/gooey_badge) or Material's `Badge`:
+
+```dart
+GooeyNavItem(
+  icon: Icons.mail_outline,
+  // Screen readers only hear the label, so include the count.
+  label: 'Messages, $unread unread',
+  iconBuilder: (context, icon) => GooeyBadge(
+    count: unread,
+    onDismissed: () => setState(() => unread = 0),
+    child: icon,
+  ),
+)
+```
+
 ### Customize the style
 
 Pass a `style` to one bar, or share it with `GooeyNavBarTheme`. Override only

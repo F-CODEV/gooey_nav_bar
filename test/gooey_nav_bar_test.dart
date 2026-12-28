@@ -13,6 +13,7 @@ void main() {
     GooeyNavStyle? style,
     bool closeOnActionTap = true,
     bool disableAnimations = false,
+    Widget Function(BuildContext, Widget)? iconBuilder,
   }) {
     return WidgetsApp(
       color: const Color(0xFF000000),
@@ -37,9 +38,13 @@ void main() {
                     currentIndex: 0,
                     onItemTap: (i) => log.add('item $i'),
                     onOpenChanged: (open) => log.add('open $open'),
-                    items: const <GooeyNavItem>[
-                      GooeyNavItem(icon: _icon, label: 'Agenda'),
-                      GooeyNavItem(icon: _icon, label: 'People'),
+                    items: <GooeyNavItem>[
+                      const GooeyNavItem(icon: _icon, label: 'Agenda'),
+                      GooeyNavItem(
+                        icon: _icon,
+                        label: 'People',
+                        iconBuilder: iconBuilder,
+                      ),
                     ],
                     actions: <GooeyNavAction>[
                       for (final name in <String>['Video', 'Event', 'Live'])
@@ -64,6 +69,32 @@ void main() {
   testWidgets('reports item taps', (tester) async {
     await tester.pumpWidget(app());
     await tester.tap(button('People'));
+    expect(log, <String>['item 1']);
+  });
+
+  testWidgets('iconBuilder wraps the icon of its item', (tester) async {
+    const Key extra = Key('extra');
+    Widget? received;
+    await tester.pumpWidget(
+      app(
+        iconBuilder: (_, Widget icon) => Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            received = icon,
+            const Positioned(
+              right: 0,
+              top: 0,
+              child: SizedBox.square(key: extra, dimension: 8),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.byKey(extra), findsOneWidget);
+    expect(find.byWidget(received!), findsOneWidget);
+
+    // Taps on what was added still select the item.
+    await tester.tapAt(tester.getCenter(find.byKey(extra)));
     expect(log, <String>['item 1']);
   });
 

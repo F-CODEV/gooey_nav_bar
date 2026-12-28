@@ -1,3 +1,8 @@
+## 0.2.0
+
+* `GooeyNavItem.iconBuilder` wraps the icon of a destination, for example with
+  a badge.
+
 ## 0.1.0
 
 First release.

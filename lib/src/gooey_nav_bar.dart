@@ -301,6 +301,18 @@ class _GooeyNavBarState extends State<GooeyNavBar>
   Widget _buildItem(int index, GooeyNavStyle style) {
     final GooeyNavItem item = widget.items[index];
     final bool selected = index == widget.currentIndex;
+    final Widget icon = TweenAnimationBuilder<Color?>(
+      tween: ColorTween(
+        end: selected ? style.activeItemColor : style.inactiveItemColor,
+      ),
+      duration: const Duration(milliseconds: 200),
+      builder: (_, Color? color, __) => Icon(
+        selected ? item.activeIcon ?? item.icon : item.icon,
+        size: style.itemIconSize,
+        color: color,
+      ),
+    );
+    final Widget Function(BuildContext, Widget)? wrap = item.iconBuilder;
     return _Pressable(
       label: item.label,
       selected: selected,
@@ -308,17 +320,9 @@ class _GooeyNavBarState extends State<GooeyNavBar>
       focusColor: style.activeItemColor,
       onTap: () => _selectItem(index),
       child: Center(
-        child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(
-            end: selected ? style.activeItemColor : style.inactiveItemColor,
-          ),
-          duration: const Duration(milliseconds: 200),
-          builder: (_, Color? color, __) => Icon(
-            selected ? item.activeIcon ?? item.icon : item.icon,
-            size: style.itemIconSize,
-            color: color,
-          ),
-        ),
+        child: wrap == null
+            ? icon
+            : Builder(builder: (BuildContext context) => wrap(context, icon)),
       ),
     );
   }
